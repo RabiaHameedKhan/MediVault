@@ -1,6 +1,6 @@
 # MediVault
 
-A minimal, red-and-white personal medical records management web application built with Next.js App Router (JavaScript), Tailwind CSS, SQLite with Prisma ORM, Next.js API routes, and local PDF file storage.
+A medical records management web application as cloud computing project built with Next.js App Router (JavaScript), Tailwind CSS, SQLite with Prisma ORM, Next.js API routes, and local PDF file storage.
 
 ## Features
 
