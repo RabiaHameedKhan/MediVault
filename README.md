@@ -1,36 +1,48 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# MediVault
 
-## Getting Started
+A minimal, red-and-white personal medical records management web application built with Next.js App Router (JavaScript), Tailwind CSS, SQLite with Prisma ORM, Next.js API routes, and local PDF file storage.
 
-First, run the development server:
+## Features
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- **Patient Authentication**: Registration and sign-in with `bcryptjs` password hashing and `httpOnly` signed JWT session cookies.
+- **Protected Patient Portal**: Route protection via Next.js `proxy.js` plus server-side session verification.
+- **PDF Medical Document Uploads**: Upload `.pdf` files up to **5 MB** with title, category, document date, and optional notes. Strict server-side MIME, extension, size, and `%PDF-` magic-byte validation.
+- **Records Management**: Live keyword search, category filtering, sorting, inline PDF preview modal, direct PDF download, and confirmed record deletion.
+- **Chronological Medical Timeline**: Date-ordered health history grouped by month and year with category filters.
+- **Dashboard Summary**: Total records, active categories, latest document date, vault storage used, category distribution, and recent uploads.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Modular Service Architecture (AWS-Ready)
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+Core backend logic is isolated from the UI and API routes inside `src/services/` so local adapters can be replaced cleanly with AWS services later:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Concern | Local MVP Module | Future AWS Replacement |
+| :--- | :--- | :--- |
+| Authentication | `src/services/auth/authService.js` + `tokenService.js` | Amazon Cognito (JWKS + Hosted UI / SDK) |
+| Database | `src/services/db/databaseService.js` (SQLite + Prisma) | Amazon DynamoDB DocumentClient |
+| File Storage | `src/services/storage/storageService.js` (Local FS) | Amazon S3 (`PutObject` / `GetObject` / `DeleteObject`) |
+| Backend API | `src/app/api/*` | AWS Lambda / API Gateway or Next.js API Routes |
 
-## Learn More
+Every document lookup, download, and deletion enforces per-patient ownership (`patientId`) inside the service layer.
 
-To learn more about Next.js, take a look at the following resources:
+## Local Setup
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Install dependencies:
+   ```bash
+   npm install
+   ```
+2. Copy `.env.example` to `.env` (already created for local dev) and configure `AUTH_SECRET` if needed.
+3. Push the Prisma SQLite schema and generate the client:
+   ```bash
+   npm run db:push
+   ```
+4. (Optional) Seed fictional demo patient & 5 sample PDF records:
+   ```bash
+   npm run db:seed
+   ```
+   - Demo Email: `claire.bennett@medivault.demo`
+   - Demo Password: `MediVaultDemo1!`
+5. Start the development server:
+   ```bash
+   npm run dev
+   ```
+   Open [http://localhost:3000](http://localhost:3000).
